@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carla | Criminología - Tarjeta Digital Interactiva</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES Y CONFIGURACIÓN BASE (PALETA ROSA MODERNA + CRIMINOLOGÍA)
+           ========================================================================== */
+        :root {
+            --bg-gradient-1: #fff0f6;
+            --bg-gradient-2: #ffdeeb;
+            --bg-gradient-3: #fcc2d7;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(255, 255, 255, 0.9);
+            --primary-pink: #e64980;
+            --primary-pink-dark: #c2255c;
+            --secondary-pink: #f783ac;
+            --accent-pink: #ff8787;
+            --soft-pink-bg: #fff5f8;
+            --text-main: #2b192e;
+            --text-muted: #6e4f68;
+            --shadow-color: rgba(214, 51, 108, 0.18);
+            --badge-bg: #ffe3ec;
+            --badge-text: #a61e4d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+            color: var(--text-main);
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           ELEMENTOS DECORATIVOS DE FONDO (ANIMACIÓN SUTIL)
+           ========================================================================== */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.65;
+            pointer-events: none;
+            animation: floatOrb 12s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 320px;
+            height: 320px;
+            background: #ffadd2;
+            top: -80px;
+            left: -80px;
+        }
+
+        .orb-2 {
+            width: 280px;
+            height: 280px;
+            background: #f783ac;
+            bottom: -60px;
+            right: -60px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 25px) scale(1.08); }
+        }
+
+        /* ==========================================================================
+           TARJETA PRINCIPAL (GLASSMORPHISM)
+           ========================================================================== */
+        .card-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid var(--card-border);
+            border-radius: 28px;
+            padding: 2.25rem 1.75rem;
+            box-shadow: 
+                0 20px 45px var(--shadow-color),
+                0 4px 12px rgba(0, 0, 0, 0.03);
+            text-align: center;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Etiqueta superior estilo expediente criminológico */
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-pink);
+            background: var(--soft-pink-bg);
+            border: 1px solid rgba(230, 73, 128, 0.18);
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #20c997;
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 0 3px rgba(32, 201, 151, 0.2);
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.7; }
+        }
+
+        /* ==========================================================================
+           AVATAR CON DETALLE DE HUELLA DACTILAR INTERACTIVA
+           ========================================================================== */
+        .avatar-container {
+            position: relative;
+            width: 116px;
+            height: 116px;
+            margin: 0 auto 1.25rem;
+            cursor: pointer;
+        }
+
+        .avatar-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, #ff6b9d, #c2255c, #ff9a9e);
+            box-shadow: 0 10px 24px rgba(230, 73, 128, 0.3);
+            transition: transform 0.4s ease;
+        }
+
+        .avatar-container:hover .avatar-ring {
+            transform: rotate(6deg) scale(1.04);
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(160deg, #fff0f6 0%, #ffd6e7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Icono SVG de huella dactilar / perfil estilizado */
+        .fingerprint-svg {
+            width: 62px;
+            height: 62px;
+            stroke: var(--primary-pink-dark);
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            transition: stroke 0.3s ease, transform 0.3s ease;
+        }
+
+        .avatar-container:hover .fingerprint-svg {
+            stroke: var(--primary-pink);
+            transform: scale(1.06);
+        }
+
+        .badge-icon {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 34px;
+            height: 34px;
+            background: var(--primary-pink);
+            color: white;
+            border: 3px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(194, 37, 92, 0.3);
+        }
+
+        /* ==========================================================================
+           TIPOGRAFÍA Y DATOS PRINCIPALES
+           ========================================================================== */
+        h1.name {
+            font-size: 2.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+        }
+
+        .career-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 0.45rem 1.1rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(230, 73, 128, 0.2);
+        }
+
+        .bio {
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 1.65rem;
+            padding: 0 0.4rem;
+        }
+
+        /* Etiquetas de especialidades */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .tag {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--primary-pink-dark);
+            background: rgba(255, 222, 235, 0.65);
+            padding: 0.35rem 0.75rem;
+            border-radius: 12px;
+            border: 1px solid rgba(230, 73, 128, 0.15);
+        }
+
+        /* ==========================================================================
+           BOTONES DE REDES SOCIALES (LINKEDIN & INSTAGRAM)
+           ========================================================================== */
+        .social-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.85rem 1rem;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .btn-linkedin {
+            background: #ffffff;
+            color: #c2255c;
+            border: 1.5px solid #faa2c1;
+            box-shadow: 0 4px 12px rgba(230, 73, 128, 0.1);
+        }
+
+        .btn-linkedin:hover {
+            background: #fff0f6;
+            border-color: #e64980;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(230, 73, 128, 0.18);
+        }
+
+        .btn-instagram {
+            background: linear-gradient(135deg, #f06595 0%, #d6336c 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(214, 51, 108, 0.28);
+        }
+
+        .btn-instagram:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(214, 51, 108, 0.36);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================================================
+           BOTÓN ESPECIAL DE MENSAJE SECRETO
+           ========================================================================== */
+        .btn-secret {
+            width: 100%;
+            background: linear-gradient(135deg, #3b1c32 0%, #6a1e55 50%, #a61e4d 100%);
+            color: #fff0f6;
+            padding: 0.95rem 1.25rem;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            box-shadow: 0 8px 20px rgba(106, 30, 85, 0.28);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-secret::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transition: left 0.65s ease;
+        }
+
+        .btn-secret:hover::after {
+            left: 140%;
+        }
+
+        .btn-secret:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(106, 30, 85, 0.38);
+        }
+
+        /* ==========================================================================
+           CONTENEDOR DEL MENSAJE SECRETO ANIMADO (EXPEDIENTE CONFIDENCIAL)
+           ========================================================================== */
+        .secret-drawer {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transition: 
+                max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.45s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                margin-top 0.45s ease;
+            margin-top: 0;
+        }
+
+        .secret-drawer.revealed {
+            max-height: 360px;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            margin-top: 1.25rem;
+        }
+
+        .secret-card {
+            background: linear-gradient(145deg, #fff5f8 0%, #ffe3ec 100%);
+            border: 1.5px dashed var(--primary-pink);
+            border-radius: 18px;
+            padding: 1.25rem;
+            text-align: left;
+            position: relative;
+            box-shadow: inset 0 2px 8px rgba(230, 73, 128, 0.08);
+        }
+
+        .confidential-stamp {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #c2255c;
+            border: 1.5px solid #c2255c;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            margin-bottom: 0.65rem;
+            transform: rotate(-1.5deg);
+        }
+
+        .secret-text {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: #4a1936;
+            min-height: 3.2em;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background-color: var(--primary-pink);
+            margin-left: 2px;
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .secret-actions {
+            margin-top: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(230, 73, 128, 0.18);
+            padding-top: 0.7rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .copy-email-btn {
+            background: white;
+            color: var(--primary-pink-dark);
+            border: 1px solid #faa2c1;
+            padding: 0.35rem 0.7rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-email-btn:hover {
+            background: var(--primary-pink);
+            color: white;
+            border-color: var(--primary-pink);
+        }
+
+        /* ==========================================================================
+           PIE DE TARJETA Y PARTÍCULAS
+           ========================================================================== */
+        .footer-note {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.8;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99;
+            font-size: 1.1rem;
+            animation: particleFly 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+            }
+        }
+
+        /* Responsividad para pantallas muy pequeñas */
+        @media (max-width: 380px) {
+            .card {
+                padding: 1.75rem 1.25rem;
+            }
+            .social-grid {
+                grid-template-columns: 1fr;
+            }
+            h1.name {
+                font-size: 1.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Orbes decorativos de fondo -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <main class="card-wrapper">
+        <section class="card" id="businessCard" aria-label="Tarjeta de presentación de Carla">
+            
+            <!-- Encabezado estilo expediente -->
+            <div class="case-header">
+                <span><span class="status-dot"></span>Expediente #C-2026</span>
+                <span>Perfil Verificado</span>
+            </div>
+
+            <!-- Avatar interactivo con icono de huella dactilar -->
+            <div class="avatar-container" id="avatarTrigger" title="Toca para escanear huella">
+                <div class="avatar-ring">
+                    <div class="avatar-inner">
+                        <!-- SVG Huella Dactilar -->
+                        <svg class="fingerprint-svg" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="badge-icon" aria-hidden="true">
+                    <!-- Icono Lupa -->
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Nombre y Carrera -->
+            <h1 class="name">Carla</h1>
+            <div class="career-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>Criminología</span>
+            </div>
+
+            <!-- Breve descripción profesional -->
+            <p class="bio">
+                Apasionada por el análisis de la conducta humana, la prevención del delito y la investigación criminológica con enfoque analítico y social.
+            </p>
+
+            <!-- Etiquetas de interés -->
+            <div class="tags" aria-label="Áreas de especialización">
+                <span class="tag">Perfilación Criminal</span>
+                <span class="tag">Victimología</span>
+                <span class="tag">Análisis Forense</span>
+            </div>
+
+            <!-- ==================================================================
+                 BOTONES DE REDES SOCIALES (EDITA AQUÍ TUS ENLACES REALES)
+                 ================================================================== -->
+            <div class="social-grid">
+                <!-- Enlace a LinkedIn -->
+                <a href="https://www.linkedin.com/in/tu-usuario-carla" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="btn btn-linkedin"
+                   aria-label="Abrir perfil de LinkedIn de Carla">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                    </svg>
+                    <span>LinkedIn</span>
+                </a>
+
+                <!-- Enlace a Instagram -->
+                <a href="https://www.instagram.com/tu-usuario-carla" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="btn btn-instagram"
+                   aria-label="Abrir perfil de Instagram de Carla">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                    <span>Instagram</span>
+                </a>
+            </div>
+
+            <!-- Botón especial para revelar el mensaje secreto -->
+            <button type="button" class="btn btn-secret" id="secretBtn" aria-expanded="false" aria-controls="secretDrawer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span id="secretBtnLabel">Descifrar Mensaje Secreto</span>
+            </button>
+
+            <!-- Panel desplegable del mensaje secreto -->
+            <div class="secret-drawer" id="secretDrawer" role="region" aria-live="polite">
+                <div class="secret-card">
+                    <span class="confidential-stamp">🔍 Evidencia Desclasificada</span>
+                    <p class="secret-text">
+                        <span id="typedMessage"></span><span class="cursor-blink" id="typingCursor"></span>
+                    </p>
+                    <div class="secret-actions">
+                        <span>Pista #01 · Contacto directo</span>
+                        <button type="button" class="copy-email-btn" id="copyContactBtn">
+                            Copiar correo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="footer-note">Toca la huella o descifra el archivo para conectar ✨</p>
+        </section>
+    </main>
+
+    <script>
+        /* ==========================================================================
+           CONFIGURACIÓN PERSONALIZABLE DE CARLA
+           ========================================================================== */
+        const CONFIG = {
+            secretMessage: "¡Has resuelto el caso! 🕵️‍♀️✨ Soy Carla, futura referente en Criminología. Cada detalle cuenta una historia: gracias por visitar mi tarjeta digital. ¡Escríbeme por redes o correo para colaborar en proyectos e investigaciones!",
+            contactEmail: "carla.criminologia@ejemplo.com",
+            typingSpeedMs: 26
+        };
+
+        /* ==========================================================================
+           REFERENCIAS AL DOM
+           ========================================================================== */
+        const secretBtn = document.getElementById("secretBtn");
+        const secretBtnLabel = document.getElementById("secretBtnLabel");
+        const secretDrawer = document.getElementById("secretDrawer");
+        const typedMessageEl = document.getElementById("typedMessage");
+        const typingCursorEl = document.getElementById("typingCursor");
+        const copyContactBtn = document.getElementById("copyContactBtn");
+        const avatarTrigger = document.getElementById("avatarTrigger");
+        const businessCard = document.getElementById("businessCard");
+
+        let isRevealed = false;
+        let typingTimeout = null;
+
+        /* ==========================================================================
+           EFECTO DE ESCRITURA TIPO INFORME CONFIDENCIAL
+           ========================================================================== */
+        function typeWriterEffect(text, index = 0) {
+            if (index === 0) {
+                typedMessageEl.textContent = "";
+                typingCursorEl.style.display = "inline-block";
+            }
+
+            if (index < text.length) {
+                typedMessageEl.textContent += text.charAt(index);
+                typingTimeout = setTimeout(() => {
+                    typeWriterEffect(text, index + 1);
+                }, CONFIG.typingSpeedMs);
+            } else {
+                // Ocultar cursor unos segundos después de terminar
+                setTimeout(() => {
+                    typingCursorEl.style.display = "none";
+                }, 2200);
+            }
+        }
+
+        /* ==========================================================================
+           EXPLOSIÓN DE PARTÍCULAS AL DESCIFRAR EL MENSAJE
+           ========================================================================== */
+        function spawnParticles(originElement) {
+            const rect = originElement.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const symbols = ["🔍", "✨", "🩷", "📁", "🌸"];
+
+            for (let i = 0; i < 14; i++) {
+                const particle = document.createElement("span");
+                particle.className = "particle";
+                particle.textContent = symbols[i % symbols.length];
+
+                const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4);
+                const distance = 65 + Math.random() * 75;
+                const tx = Math.cos(angle) * distance + "px";
+                const ty = Math.sin(angle) * distance - 20 + "px";
+                const rot = (Math.random() * 180 - 90) + "deg";
+
+                particle.style.left = centerX + "px";
+                particle.style.top = centerY + "px";
+                particle.style.setProperty("--tx", tx);
+                particle.style.setProperty("--ty", ty);
+                particle.style.setProperty("--rot", rot);
+
+                document.body.appendChild(particle);
+
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+
+        /* ==========================================================================
+           EVENTO DEL BOTÓN SECRETO
+           ========================================================================== */
+        secretBtn.addEventListener("click", () => {
+            isRevealed = !isRevealed;
+            secretBtn.setAttribute("aria-expanded", String(isRevealed));
+
+            if (isRevealed) {
+                secretDrawer.classList.add("revealed");
+                secretBtnLabel.textContent = "Ocultar Expediente Secreto";
+                spawnParticles(secretBtn);
+
+                clearTimeout(typingTimeout);
+                typeWriterEffect(CONFIG.secretMessage, 0);
+            } else {
+                secretDrawer.classList.remove("revealed");
+                secretBtnLabel.textContent = "Descifrar Mensaje Secreto";
+                clearTimeout(typingTimeout);
+            }
+        });
+
+        /* ==========================================================================
+           INTERACCIÓN CON EL AVATAR (ESCANEO DE HUELLA)
+           ========================================================================== */
+        avatarTrigger.addEventListener("click", () => {
+            spawnParticles(avatarTrigger);
+            if (!isRevealed) {
+                secretBtn.click();
+            }
+        });
+
+        /* ==========================================================================
+           COPIAR CORREO DE CONTACTO (COMPATIBLE CON IFRAMES)
+           ========================================================================== */
+        copyContactBtn.addEventListener("click", () => {
+            const tempInput = document.createElement("input");
+            tempInput.value = CONFIG.contactEmail;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand("copy");
+                const originalText = copyContactBtn.textContent;
+                copyContactBtn.textContent = "¡Copiado! ✓";
+                setTimeout(() => {
+                    copyContactBtn.textContent = originalText;
+                }, 2000);
+            } catch (err) {
+                copyContactBtn.textContent = CONFIG.contactEmail;
+            }
+
+            document.body.removeChild(tempInput);
+        });
+
+        /* ==========================================================================
+           EFECTO SUTIL DE INCLINACIÓN 3D EN ESCRITORIO
+           ========================================================================== */
+        if (window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener("mousemove", (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+                businessCard.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            });
+
+            document.addEventListener("mouseleave", () => {
+                businessCard.style.transform = "rotateY(0deg) rotateX(0deg)";
+            });
+        }
+    </script>
+</body>
+</html>
